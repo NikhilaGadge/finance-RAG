@@ -45,7 +45,7 @@ question ──► embedding ──► similarity search ───────�
   - [x] Chunk the text
   - [x] Embed chunks and store them in Chroma
 - [x] Retrieval: top-k similarity search
-- [ ] Generation: grounded prompt, answer with source citations
+- [ ] Generation: combine the top-k passages using the OpenAI API to answer a question, with source citations
 - [ ] FastAPI `/ask` endpoint
 - [ ] Example questions and answers in this README
 - [ ] Faithfulness check: how often answers are supported by the retrieved sources
