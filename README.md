@@ -50,7 +50,7 @@ question ──► embedding ──► similarity search ───────�
 - [x] Dashboard at `/`: data coverage and a chat with clickable source citations are up and running
   - [ ] Answer quality metrics: placeholders for now, filled in once the evaluation below is done
 - [ ] Example questions and answers in this README
-- [ ] Evaluation (in progress, will take time): faithfulness, citation correctness, refusal accuracy and correctness, measured on a set of test questions
+- [ ] Evaluation (in progress): faithfulness, citation correctness, refusal accuracy and correctness, measured on a set of test questions
 - [ ] Improvements
   - [ ] Automatically detect old SEC company IDs (CIKs) after reorganizations (e.g. BlackRock before Oct 2024)
   - [ ] Table handling: extract tables with pandas, convert to Markdown/sentences, compare answer quality vs. flattened text
