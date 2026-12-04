@@ -1,6 +1,23 @@
 # Dev log
 
 A running log of progress, decisions and open issues. Newest entries first.
+## 2026-12-04: Retrieval test — quarter-specific question
+
+**What:** Tested top-k retrieval with a question about one specific quarter, before building generation.
+
+**Command:** `uv run python -m app.retrieval "What was T. Rowe Price's net revenue in Q2 2025?"`
+
+**Result:** ⚠️ Partly works
+- Company correct: 5/5 hits are TROW ✅
+- Quarter correct: only 1/5 hits is from the Q2 2025 release (filed 2025-08-01), and it ranked last ❌
+- The other hits: Q2 2024, Q1 2023, Q2 2023, Q4 2024
+- Hit #2 contains "Net revenues $1,537.6", but from Q1 2023, so an LLM could give a faithful but wrong answer
+- Similarity scores very close (0.728–0.749): ranking barely separates right from wrong
+- Tables are flattened into number strings
+
+**Problem:** Embeddings ignore dates. Q2 2024 and Q2 2025 look almost identical to them.
+
+**Next:** Build generation and evaluation first to get a baseline (Phase 1), then add quarter metadata and a quarter filter (Phase 2) and compare.
 
 ## 2026-12-04: Status check
 
