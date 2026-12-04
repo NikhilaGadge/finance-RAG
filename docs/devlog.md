@@ -19,10 +19,13 @@ A running log of progress, decisions and open issues. Newest entries first.
 
 **Lesson:** A correct citation doesn't guarantee a correct answer. The faithfulness check has to compare numbers *and units* against the source.
 
-**Next:**
-- Table handling: keep table structure (rows, columns, unit headers) when converting HTML to text. The real fix for the unit problem.
-- Quarter metadata and filter, so period questions retrieve the right release.
-- Small eval set of questions with known answers (including units) to measure generation before and after these fixes.
+**Next (in this order):**
+1. FastAPI `/ask` endpoint: a thin layer over `answer()`.
+2. Eval: a small set of questions with known answers (including units) to get a baseline for faithfulness, citation correctness, refusal accuracy and correctness.
+3. Fixes, each measured against the baseline:
+   - Table handling: keep table structure (rows, columns, unit headers) when converting HTML to text. The real fix for the unit problem.
+   - Quarter metadata and filter, so period questions retrieve the right release.
+4. Dashboard: a page showing data coverage, the eval metrics before → after the fixes, and a chat that calls `/ask`.
 
 ## 2026-12-04: Retrieval test — quarter-specific question
 
