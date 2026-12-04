@@ -47,8 +47,10 @@ question ──► embedding ──► similarity search ───────�
 - [x] Retrieval: top-k similarity search
 - [x] Generation: combine the top-k passages using the OpenAI API to answer a question, with source citations
 - [x] FastAPI `/ask` endpoint
+- [x] Dashboard at `/`: data coverage and a chat with clickable source citations are up and running
+  - [ ] Answer quality metrics: placeholders for now, filled in once the evaluation below is done
 - [ ] Example questions and answers in this README
-- [ ] Faithfulness check: how often answers are supported by the retrieved sources
+- [ ] Evaluation (in progress, will take time): faithfulness, citation correctness, refusal accuracy and correctness, measured on a set of test questions
 - [ ] Improvements
   - [ ] Automatically detect old SEC company IDs (CIKs) after reorganizations (e.g. BlackRock before Oct 2024)
   - [ ] Table handling: extract tables with pandas, convert to Markdown/sentences, compare answer quality vs. flattened text
