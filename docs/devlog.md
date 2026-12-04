@@ -2,6 +2,23 @@
 
 A running log of progress, decisions and open issues. Newest entries first.
 
+## 2026-12-04: FastAPI `/ask` endpoint and dashboard page
+
+**What:** Built the frontend from the dashboard mockup and the backend it needs.
+- `app/main.py`: FastAPI app. `POST /ask` takes `{"question", "ticker" (optional), "k" (default 5)}` and returns `answer()`'s `{"answer", "sources"}`. `GET /` serves the page. It's a plain `def`, not `async def`, so the slow OpenAI call runs in a separate thread.
+- `app/static/index.html`: plain HTML/CSS/JS, no framework. A header; data coverage cards (BLK 5, others 12 releases); quality metric tiles with `[X%] → [Y%]` placeholders until the eval exists; and a floating chat, open by default, with 3 example questions and a company dropdown. The chat sends the question with `fetch` to `POST /ask` and shows the answer with each `[n]` as a link, plus one clickable source card per cited source. The answer is inserted as plain text (`textContent`), never as HTML.
+
+**Command:** `uv run uvicorn app.main:app --reload`, then open http://localhost:8000 (the API test page is at http://localhost:8000/docs).
+
+**Test:** ✅ `GET /` returns the page. `POST /ask` with "What were State Street's total revenues in Q3 2024?" and ticker `STT` returned "$3,259 million [2]", citing the Q3 2025 release (filed 2025-10-17), which shows Q3 2024 as its prior-year comparison. An empty body returns 422.
+
+**Notes:**
+- Coverage numbers are written into the HTML by hand; they need updating if the data changes.
+- Source cards show the SEC company name (e.g. "STATE STREET CORP").
+- Answers still have the units problem from the generation test; the page shows whatever `answer()` returns.
+
+**Next:** Eval, then put real numbers into the metric tiles.
+
 ## 2026-12-04: Generation — first version and test
 
 **What:** Built `app/generation.py`: retrieve top-k chunks → build a numbered context → ask `gpt-4o-mini` (temperature 0) → map the `[n]` citations back to chunk URLs. The system prompt says: answer only from the sources, cite every fact, match the company and period asked about, reply exactly "I can't find this in the press releases." if the answer isn't there, and take units only from the source.

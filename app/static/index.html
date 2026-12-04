@@ -1,0 +1,359 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Finance-RAG</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+  /* ---------- Page basics ---------- */
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #F6F7F9; color: #111827; font-family: Inter, system-ui, sans-serif; }
+  a { color: #1D4ED8; }
+  a:hover { color: #1E3A8A; }
+  h1, h2, .display { font-family: "Space Grotesk", sans-serif; }
+  .container { max-width: 1200px; margin: 0 auto; padding: 0 32px; }
+  .muted { color: #4B5563; }
+  .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+  /* ---------- Header ---------- */
+  header { background: #FFFFFF; border-bottom: 1px solid #E5E7EB; }
+  header .container { padding-top: 20px; padding-bottom: 20px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; }
+  .brand { display: flex; align-items: center; gap: 12px; font-family: "Space Grotesk", sans-serif; font-weight: 700; font-size: 20px; }
+  .logo { width: 36px; height: 36px; border-radius: 8px; background: #1D4ED8; display: flex; align-items: center; justify-content: center; }
+  nav { display: flex; gap: 24px; font-size: 14px; }
+  nav a { color: #374151; text-decoration: none; }
+
+  /* ---------- Main sections ---------- */
+  main { padding-top: 48px; padding-bottom: 120px; display: flex; flex-direction: column; gap: 48px; }
+  .intro { max-width: 760px; display: flex; flex-direction: column; gap: 12px; }
+  .intro h1 { margin: 0; font-size: 44px; line-height: 1.1; }
+  .intro p { margin: 0; font-size: 18px; line-height: 1.5; }
+  .buttons { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 8px; }
+  .btn { height: 48px; padding: 0 22px; border-radius: 8px; font: 600 15px Inter, sans-serif; cursor: pointer; display: inline-flex; align-items: center; text-decoration: none; }
+  .btn-primary { border: 0; background: #1D4ED8; color: #FFFFFF; }
+  .btn-secondary { border: 1px solid #D1D5DB; background: #FFFFFF; color: #111827; }
+
+  section { display: flex; flex-direction: column; gap: 16px; }
+  .section-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px; }
+  .section-head h2 { margin: 0; font-size: 24px; }
+  .section-head span { font-size: 14px; }
+  .note { margin: 0; font-size: 13px; color: #6B7280; }
+  .grid { display: grid; gap: 16px; }
+  .grid-companies { grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); }
+  .grid-metrics { grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
+  .card { background: #FFFFFF; border: 1px solid #E5E7EB; border-radius: 12px; padding: 20px; display: flex; flex-direction: column; gap: 6px; }
+
+  /* Company cards */
+  .ticker { font-weight: 600; font-size: 13px; color: #1D4ED8; letter-spacing: 0.04em; }
+  .company { font-weight: 600; font-size: 16px; }
+  .count { font-family: "Space Grotesk", sans-serif; font-size: 32px; font-weight: 600; margin-top: 8px; }
+  .small { font-size: 13px; }
+
+  /* Metric tiles */
+  .metric { gap: 10px; }
+  .metric-name { font-weight: 600; font-size: 15px; }
+  .metric-desc { font-size: 13px; line-height: 1.4; }
+  .metric-values { display: flex; align-items: baseline; gap: 10px; margin-top: 6px; font-family: "Space Grotesk", sans-serif; font-size: 28px; }
+  .before { color: #6B7280; }
+  .after { color: #1D4ED8; font-weight: 600; }
+  .metric-foot { font-size: 12px; color: #6B7280; }
+
+  /* ---------- Chat ---------- */
+  .chat-toggle { position: fixed; right: 24px; bottom: 24px; width: 60px; height: 60px; border: 0; border-radius: 30px; background: #1D4ED8; box-shadow: 0 8px 24px rgba(29,78,216,0.35); cursor: pointer; display: flex; align-items: center; justify-content: center; }
+  .chat { position: fixed; right: 24px; bottom: 100px; width: 400px; max-width: calc(100% - 48px); height: 600px; max-height: calc(100vh - 124px); background: #FFFFFF; border: 1px solid #E5E7EB; border-radius: 16px; box-shadow: 0 12px 40px rgba(17,24,39,0.16); display: flex; flex-direction: column; overflow: hidden; }
+  .chat[hidden] { display: none; }
+  .chat-head { padding: 16px 20px; border-bottom: 1px solid #E5E7EB; display: flex; align-items: center; justify-content: space-between; }
+  .chat-title { font-weight: 600; font-size: 16px; display: block; }
+  .chat-sub { font-size: 12px; }
+  .icon-btn { width: 44px; height: 44px; border: 0; background: transparent; border-radius: 8px; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+  .messages { flex: 1; overflow-y: auto; padding: 20px; display: flex; flex-direction: column; gap: 14px; background: #F9FAFB; }
+  .bubble { max-width: 88%; border-radius: 12px; padding: 12px 14px; font-size: 14px; line-height: 1.5; white-space: pre-wrap; }
+  .bot { align-self: flex-start; background: #FFFFFF; border: 1px solid #E5E7EB; display: flex; flex-direction: column; gap: 10px; }
+  .user { align-self: flex-end; max-width: 85%; background: #1D4ED8; color: #FFFFFF; }
+  .error { border-color: #FCA5A5; background: #FEF2F2; }
+  .cite { font-weight: 700; color: #1D4ED8; text-decoration: none; }
+  .source { display: flex; align-items: center; gap: 8px; padding: 8px 10px; border: 1px solid #E5E7EB; border-radius: 8px; text-decoration: none; color: #374151; font-size: 12px; white-space: normal; }
+  .source:hover { border-color: #1D4ED8; }
+  .examples { display: flex; flex-direction: column; gap: 8px; }
+  .example { text-align: left; min-height: 44px; padding: 10px 14px; border: 1px solid #BFDBFE; background: #EFF6FF; color: #1E3A8A; border-radius: 10px; font: 500 13px Inter, sans-serif; cursor: pointer; }
+  .chat-form { padding: 14px; border-top: 1px solid #E5E7EB; display: flex; flex-direction: column; gap: 10px; }
+  .company-filter { display: flex; align-items: center; gap: 8px; font-size: 12px; color: #4B5563; }
+  .company-filter select { flex: 1; height: 36px; border: 1px solid #D1D5DB; border-radius: 8px; padding: 0 8px; font: 13px Inter, sans-serif; background: #FFFFFF; }
+  .ask-row { display: flex; gap: 8px; }
+  .ask-row input { flex: 1; min-width: 0; height: 44px; border: 1px solid #D1D5DB; border-radius: 8px; padding: 0 12px; font: 14px Inter, sans-serif; }
+  .send { width: 44px; height: 44px; border: 0; border-radius: 8px; background: #1D4ED8; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+  .send:disabled { opacity: 0.5; cursor: wait; }
+
+  @media (max-width: 600px) {
+    .container { padding: 0 20px; }
+    .intro h1 { font-size: 32px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ================= Header ================= -->
+<header>
+  <div class="container">
+    <div class="brand">
+      <div class="logo">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/></svg>
+      </div>
+      Finance-RAG
+    </div>
+    <nav>
+      <a href="#coverage">Data</a>
+      <a href="#quality">Quality</a>
+      <a href="https://github.com/NikhilaGadge/finance-RAG">GitHub</a>
+    </nav>
+  </div>
+</header>
+
+<main class="container">
+
+  <!-- ================= Intro ================= -->
+  <div class="intro">
+    <h1>Ask earnings press releases. Get answers with sources.</h1>
+    <p class="muted">A retrieval-augmented service over SEC earnings releases of five US asset managers, 2023–2025. Every answer cites the press release it came from, or says it can't find one.</p>
+    <div class="buttons">
+      <button class="btn btn-primary" id="open-chat" type="button">Ask a question</button>
+      <a class="btn btn-secondary" href="#quality">See evaluation</a>
+    </div>
+  </div>
+
+  <!-- ================= Section 1: data coverage ================= -->
+  <section id="coverage">
+    <div class="section-head">
+      <h2>Data coverage</h2>
+      <span class="muted">53 press releases · 1,807 chunks · SEC 8-K, Item 2.02</span>
+    </div>
+    <div class="grid grid-companies">
+      <div class="card"><span class="ticker">BLK</span><span class="company">BlackRock</span><span class="count">5</span><span class="small muted">releases · Oct 2024–2025</span></div>
+      <div class="card"><span class="ticker">STT</span><span class="company">State Street</span><span class="count">12</span><span class="small muted">releases · 2023–2025</span></div>
+      <div class="card"><span class="ticker">TROW</span><span class="company">T. Rowe Price</span><span class="count">12</span><span class="small muted">releases · 2023–2025</span></div>
+      <div class="card"><span class="ticker">IVZ</span><span class="company">Invesco</span><span class="count">12</span><span class="small muted">releases · 2023–2025</span></div>
+      <div class="card"><span class="ticker">BEN</span><span class="company">Franklin Templeton</span><span class="count">12</span><span class="small muted">releases · 2023–2025</span></div>
+    </div>
+    <p class="note">BlackRock changed its SEC company ID in Oct 2024, so only later releases are included.</p>
+  </section>
+
+  <!-- ================= Section 2: quality metrics (placeholders until the eval exists) ================= -->
+  <section id="quality">
+    <div class="section-head">
+      <h2>Answer quality</h2>
+      <span class="muted">Baseline vs. after quarter filter · LLM-as-judge on [N] questions</span>
+    </div>
+    <div class="grid grid-metrics">
+      <div class="card metric">
+        <span class="metric-name">Faithfulness</span>
+        <span class="metric-desc muted">Every claim is supported by the cited passage.</span>
+        <div class="metric-values"><span class="before">[X%]</span><span aria-hidden="true">→</span><span class="after">[Y%]</span></div>
+        <span class="metric-foot">baseline → after fix · target ≥ 90%</span>
+      </div>
+      <div class="card metric">
+        <span class="metric-name">Citation correctness</span>
+        <span class="metric-desc muted">Each [n] points to the passage holding the fact.</span>
+        <div class="metric-values"><span class="before">[X%]</span><span aria-hidden="true">→</span><span class="after">[Y%]</span></div>
+        <span class="metric-foot">baseline → after fix · target ≥ 90%</span>
+      </div>
+      <div class="card metric">
+        <span class="metric-name">Refusal accuracy</span>
+        <span class="metric-desc muted">Unanswerable questions get “can’t find this”.</span>
+        <div class="metric-values"><span class="before">[X%]</span><span aria-hidden="true">→</span><span class="after">[Y%]</span></div>
+        <span class="metric-foot">baseline → after fix · target 100%</span>
+      </div>
+      <div class="card metric">
+        <span class="metric-name">Correctness</span>
+        <span class="metric-desc muted">Answer matches the expected answer, right quarter and unit.</span>
+        <div class="metric-values"><span class="before">[X%]</span><span aria-hidden="true">→</span><span class="after">[Y%]</span></div>
+        <span class="metric-foot">baseline → after fix · reported</span>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- ================= Chat panel (open by default) ================= -->
+<div class="chat" id="chat" role="dialog" aria-label="Ask Finance-RAG">
+  <div class="chat-head">
+    <div>
+      <span class="chat-title">Ask Finance-RAG</span>
+      <span class="chat-sub muted">Answers only from press releases</span>
+    </div>
+    <button class="icon-btn" id="close-chat" type="button" aria-label="Close chat">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#374151" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+    </button>
+  </div>
+
+  <!-- All chat messages go in here. aria-live: screen readers announce new answers. -->
+  <div class="messages" id="messages" aria-live="polite">
+    <div class="bubble bot">Hi! How can I help you today? I answer questions about earnings press releases from BlackRock, State Street, T. Rowe Price, Invesco and Franklin Templeton (2023–2025). What do you want to know?</div>
+    <div class="examples">
+      <button class="example" type="button">What were State Street's total revenues in Q3 2024?</button>
+      <button class="example" type="button">How did Invesco’s AUM change in Q2 2025?</button>
+      <button class="example" type="button">Which company had outflows from active funds?</button>
+    </div>
+  </div>
+
+  <form class="chat-form" id="chat-form">
+    <label class="company-filter">Company
+      <select id="ticker">
+        <option value="">All companies</option>
+        <option value="BLK">BLK · BlackRock</option>
+        <option value="STT">STT · State Street</option>
+        <option value="TROW">TROW · T. Rowe Price</option>
+        <option value="IVZ">IVZ · Invesco</option>
+        <option value="BEN">BEN · Franklin Templeton</option>
+      </select>
+    </label>
+    <div class="ask-row">
+      <label class="visually-hidden" for="question">Your question</label>
+      <input id="question" placeholder="Ask about revenue, flows, AUM…" autocomplete="off" required>
+      <button class="send" id="send" type="submit" aria-label="Send question">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+      </button>
+    </div>
+  </form>
+</div>
+
+<!-- Round button, bottom right: opens/closes the chat -->
+<button class="chat-toggle" id="toggle-chat" type="button" aria-label="Open or close chat" aria-controls="chat" aria-expanded="true">
+  <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg>
+</button>
+
+<script>
+// ---------------------------------------------------------------------------
+// 1. Find the page elements we need (by their id)
+// ---------------------------------------------------------------------------
+const chat = document.getElementById("chat");               // the chat panel
+const messages = document.getElementById("messages");       // where messages are added
+const form = document.getElementById("chat-form");          // question box + send button
+const questionInput = document.getElementById("question");  // the text box
+const tickerSelect = document.getElementById("ticker");     // the company dropdown
+const sendButton = document.getElementById("send");
+const toggleButton = document.getElementById("toggle-chat");
+
+
+// ---------------------------------------------------------------------------
+// 2. Open / close the chat
+// ---------------------------------------------------------------------------
+function setChatOpen(open) {
+  chat.hidden = !open;                                      // hidden = true hides the panel
+  toggleButton.setAttribute("aria-expanded", open);         // tells screen readers if it's open
+  if (open) questionInput.focus();                          // put the cursor in the text box
+}
+
+toggleButton.addEventListener("click", () => setChatOpen(chat.hidden));   // hidden -> open, open -> hidden
+document.getElementById("close-chat").addEventListener("click", () => setChatOpen(false));
+document.getElementById("open-chat").addEventListener("click", () => setChatOpen(true));
+
+
+// ---------------------------------------------------------------------------
+// 3. Helpers that add messages to the chat
+// ---------------------------------------------------------------------------
+// Add one bubble and scroll down to it. kind = "user", "bot" or "bot error"
+function addBubble(kind, text) {
+  const bubble = document.createElement("div");
+  bubble.className = "bubble " + kind;
+  bubble.textContent = text;                                // textContent = plain text, never run as HTML
+  messages.appendChild(bubble);
+  messages.scrollTop = messages.scrollHeight;               // scroll to the bottom
+  return bubble;
+}
+
+// Turn the answer into text with clickable [n] links, plus one source card per cited source
+function showAnswer(bubble, data) {
+  bubble.textContent = "";                                  // remove the "Thinking…" text
+
+  // Look up each source by its number, e.g. sourcesByNumber[1] = {ticker, date, url, ...}
+  const sourcesByNumber = {};
+  for (const source of data.sources) {
+    sourcesByNumber[source.number] = source;
+  }
+
+  // Split the answer at every [n], keeping the [n] parts:
+  // "Flows were $83 [1]." -> ["Flows were $83 ", "[1]", "."]
+  const answerText = document.createElement("span");
+  for (const part of data.answer.split(/(\[\d+\])/)) {
+    const match = part.match(/^\[(\d+)\]$/);                // is this part a citation like [1]?
+    const source = match ? sourcesByNumber[match[1]] : null;
+    if (source) {
+      const link = document.createElement("a");             // citation -> link to the press release
+      link.className = "cite";
+      link.href = source.url;
+      link.target = "_blank";                               // open in a new tab
+      link.rel = "noopener";
+      link.textContent = part;
+      answerText.appendChild(link);
+    } else {
+      answerText.appendChild(document.createTextNode(part)); // normal text
+    }
+  }
+  bubble.appendChild(answerText);
+
+  // One clickable card per cited source: "[1] BLK · filed 2025-04-11 · sec.gov"
+  for (const source of data.sources) {
+    const card = document.createElement("a");
+    card.className = "source";
+    card.href = source.url;
+    card.target = "_blank";
+    card.rel = "noopener";
+    card.textContent = `[${source.number}] ${source.ticker} · ${source.company} · filed ${source.date} · sec.gov ↗`;
+    bubble.appendChild(card);
+  }
+  messages.scrollTop = messages.scrollHeight;
+}
+
+
+// ---------------------------------------------------------------------------
+// 4. Send a question to the backend: POST /ask
+// ---------------------------------------------------------------------------
+async function ask(question) {
+  addBubble("user", question);                              // show the question on the right
+  const bubble = addBubble("bot", "Thinking…");             // placeholder while we wait
+  sendButton.disabled = true;                               // no double-sending
+
+  try {
+    const response = await fetch("/ask", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        question: question,
+        ticker: tickerSelect.value || null,                 // "" (All companies) -> null = no filter
+      }),
+    });
+    if (!response.ok) {                                     // e.g. 500 if the server had an error
+      throw new Error("Server error " + response.status);
+    }
+    const data = await response.json();                     // {"answer": "...", "sources": [...]}
+    showAnswer(bubble, data);
+  } catch (error) {
+    bubble.className = "bubble bot error";
+    bubble.textContent = "Sorry, something went wrong (" + error.message + "). Is the server running?";
+  } finally {
+    sendButton.disabled = false;                            // runs whether it worked or not
+    questionInput.focus();
+  }
+}
+
+
+// ---------------------------------------------------------------------------
+// 5. Connect the form and the example buttons to ask()
+// ---------------------------------------------------------------------------
+form.addEventListener("submit", (event) => {
+  event.preventDefault();                                   // stop the browser from reloading the page
+  const question = questionInput.value.trim();
+  if (!question || sendButton.disabled) return;             // empty, or still waiting for an answer
+  questionInput.value = "";                                 // clear the box
+  ask(question);
+});
+
+for (const button of document.querySelectorAll(".example")) {
+  button.addEventListener("click", () => {
+    if (!sendButton.disabled) ask(button.textContent);      // send the example's text as the question
+  });
+}
+</script>
+</body>
+</html>
