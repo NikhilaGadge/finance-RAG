@@ -1,6 +1,29 @@
 # Dev log
 
 A running log of progress, decisions and open issues. Newest entries first.
+
+## 2026-12-04: Generation — first version and test
+
+**What:** Built `app/generation.py`: retrieve top-k chunks → build a numbered context → ask `gpt-4o-mini` (temperature 0) → map the `[n]` citations back to chunk URLs. The system prompt says: answer only from the sources, cite every fact, match the company and period asked about, reply exactly "I can't find this in the press releases." if the answer isn't there, and take units only from the source.
+
+**Command:** `uv run python -m app.generation "question"`
+
+**Results:** ⚠️ Partly works
+| Question | Answer | Verdict |
+|---|---|---|
+| What were BlackRock's net inflows? | "$83 million" (Q1 2025) and "$46 million" (Q2 2025) [1][2] | ❌ Correct numbers and citations, wrong unit: long-term net flows were **$83 billion** and **$46 billion** |
+| What was T. Rowe Price's net revenue in Q2 2025? | "I can't find this in the press releases." | ⚠️ Safe, but unanswered: refused rather than use the Q1 2023 figure that ranked higher |
+| What is BlackRock's CEO's favorite color? | "I can't find this in the press releases." | ✅ Correct refusal |
+
+**Problem:** BlackRock's summary table has two column headers side by side, "(in millions, except per share data)" and "(in billions)". Converting the HTML to text puts both on one line, and the model takes "millions". Added a prompt rule (take units only from the source; if mixed unit labels make a unit unclear, say so). Re-ran the tests: **no change**, because the model doesn't notice the ambiguity. Prompt rules alone can't fix this. The rule is still worth keeping for other questions, but the real fix is keeping the table structure when the HTML is turned into text.
+
+**Lesson:** A correct citation doesn't guarantee a correct answer. The faithfulness check has to compare numbers *and units* against the source.
+
+**Next:**
+- Table handling: keep table structure (rows, columns, unit headers) when converting HTML to text. The real fix for the unit problem.
+- Quarter metadata and filter, so period questions retrieve the right release.
+- Small eval set of questions with known answers (including units) to measure generation before and after these fixes.
+
 ## 2026-12-04: Retrieval test — quarter-specific question
 
 **What:** Tested top-k retrieval with a question about one specific quarter, before building generation.
